@@ -24,7 +24,6 @@ try {
             codeQuality: true,
             typeDeclarations: true,
             privatization: true,
-            earlyReturn: true,
         )
         ->withPhpSets();
 } catch (InvalidConfigurationException $e) {
