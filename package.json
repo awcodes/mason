@@ -18,6 +18,6 @@
         "tailwindcss": "^4.3.3"
     },
     "overrides": {
-        "postcss-selector-parser": "^7.1.6"
+        "postcss-selector-parser": "^7.1.8"
     }
 }
