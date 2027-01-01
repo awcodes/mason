@@ -15,6 +15,7 @@ use Filament\Schemas\Components\Section as FilamentSection;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 use Throwable;
 
 class Section extends Brick
@@ -42,13 +43,16 @@ class Section extends Brick
      */
     public static function toHtml(array $config, array $data): ?string
     {
+        // The config comes from the browser, so the text may not have been through the rich editor
+        $text = $config['text'] ?? null;
+
         return view('mason::bricks.section.index', [
             'background_color' => $config['background_color'] ?? 'white',
             'image_position' => $config['image_position'] ?? null,
             'image_alignment' => $config['image_alignment'] ?? null,
             'image_rounded' => $config['image_rounded'] ?? false,
             'image_shadow' => $config['image_shadow'] ?? false,
-            'text' => $config['text'] ?? null,
+            'text' => is_string($text) ? Str::sanitizeHtml($text) : null,
             'image' => $config['image'] ?? null,
         ])->render();
     }
