@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Awcodes\Mason\Bricks\Section;
 use Awcodes\Mason\Mason;
 use Awcodes\Mason\MasonEntry;
 use Awcodes\Mason\Support\IframeEntryRenderer;
@@ -97,6 +98,20 @@ describe('iframe routes', function () {
         expect($response->getContent())
             ->toContain('data-fixture-layout')
             ->toContain('<div class="test-brick">');
+    })->with(['mason.preview', 'mason.entry']);
+
+    it('does not output scripts from the section brick', function (string $route) {
+        $response = $this->post(route($route), [
+            'blocks' => json_encode([
+                ['type' => 'masonBrick', 'attrs' => ['id' => 'section', 'config' => ['text' => '<p>Safe</p><img src="x" onerror="alert(1)">']]],
+            ]),
+            'context' => RenderContext::encode([Section::class], 'fixtures.layout'),
+        ]);
+
+        $response->assertOk();
+        expect($response->getContent())
+            ->toContain('<p>Safe</p>')
+            ->not->toContain('onerror');
     })->with(['mason.preview', 'mason.entry']);
 
     it('gives the bricks in the preview the signed preview data, and null without', function () {
