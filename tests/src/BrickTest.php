@@ -170,6 +170,24 @@ describe('Section Brick', function () {
             expect($html)->toContain('Hello World');
         });
 
+        it('removes scripts from the section text and keeps its formatting', function () {
+            $html = Section::toHtml([
+                'text' => '<h2 style="text-align: center">Title</h2><script>alert(1)</script><img src="/a.jpg" onerror="alert(2)"><a href="javascript:alert(3)">Link</a>',
+            ]);
+
+            expect($html)
+                ->toContain('<h2 style="text-align: center">Title</h2>')
+                ->toContain('src="/a.jpg"')
+                ->toContain('Link')
+                ->not->toContain('alert(');
+        });
+
+        it('ignores section text that is not a string', function () {
+            expect(Section::toHtml(['text' => ['<script>alert(1)</script>']]))
+                ->toBeString()
+                ->not->toContain('alert(');
+        });
+
         it('renders section with background color', function () {
             $html = Section::toHtml(['background_color' => 'gray', 'text' => 'Content']);
 
